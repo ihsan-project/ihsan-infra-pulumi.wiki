@@ -18,7 +18,7 @@ It's also critical for Khatm that Pulumi supports modern languages and systems l
 
 With the help of Pulumi, Khatm can make those basic things available to beginners from day one.
 
-## Khatm Infrastructure
+# Khatm Infrastructure
 
 ## Amazon Web Services (AWS)
 
@@ -28,10 +28,10 @@ AWS is both familiar to us, as well as the biggest player in the game. AWS might
 
 We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and CDN. But Cloudflare also provides security out of the box that we just don't want to re-create. We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced.
 
-## Paretto Architecture
+# Paretto Architecture
 [TODO: Infrastructure Diagram]
 
-The above diagram is what what the Khatm Paretto branch will provide.
+The above diagram is what the Khatm Paretto branch will provide.
 
 ### Elastic Container Service (ECS)
 
