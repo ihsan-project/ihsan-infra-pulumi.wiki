@@ -28,12 +28,12 @@ AWS is both familiar to us, as well as the biggest player in the game. AWS might
 
 We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and CDN. But Cloudflare also provides security out of the box that we just don't want to re-create. We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced.
 
-# Paretto Architecture
+# Khatm Paretto
 [TODO: Infrastructure Diagram]
 
-The above diagram is what the Khatm Paretto branch will provide.
+The above diagram is what the Khatm Paretto branch will provide out of the box.
 
-### Elastic Container Service (ECS)
+## Elastic Container Service (ECS)
 
 Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  will need to work closely with the Application Engineer to provision the server in the right way.
 
@@ -43,6 +43,10 @@ Containerization moves the responsibility of configuring the OS and the software
 
 AWS ECS is a container orchestration service. An ECS Service manages "tasks," which are the containers, and makes sure that the tasks are provided the right configurations, environment keys, and are scaled up and down according to configuration and use.
 
-### Amazon Secrets Manager (ASM)
+## Amazon Secrets Manager (ASM)
 
+Hackers aren't just pinging your servers and testing your connections, they're also trying to learn about you and find out how you tick, and where you've stored your secrets. The biggest security risk is you and your behavior. Do you write down your secrets and passwords on a piece of paper somewhere? Do you store it on a file on your computer? Or do you put it on a Google Document or some other service online? 
 
+The biggest vulnerability isn't technical, it's the fact that you have your secrets on an internet service that doesn't have MFA enabled, with a login that hasn't been changed in 2 years.
+
+ASM helps you store your secrets on an AWS service that only a few have access to. It even provides automatic rotation of your passwords, so that even you don't know what the secrets are. ECS can pull those secrets and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
