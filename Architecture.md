@@ -61,10 +61,20 @@ There are dozens of AWS services that are brought together to provide Khatm's ar
 
 ### VPC
 
-AWS provides a default VPC that it will create all the services in unless you specify one of your own. The AWS default VPC has some security holes, and it's suggested that you create your own VPC and build up the control list one by one, only giving the privileges, policies, and roles that are required for each service or user to do only their task.
+AWS provides a default VPC that services will be created within unless you specify one of your own. The default VPC has some security holes, so it's suggested that you create your own and build up the control list meticulously. Only giving the privileges, policies, and roles that are required for each service or user to do only their task.
 
-When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. There will be two public and two private subnets, and the private/public subnets will be paired together into a zone each. This is the basic "landscape" of any infrastructure, the two zones give you higher availability in case the servers in one zone (these are literal physical locations) goes down. The idea is that you duplicate some of the stack on each zone.
+When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. The subnets will be private/public paired into a zone each pairing.
 
-As such, Pulumi by default sets up two NAT gateways, one to serve internet egress traffic for services from each of the private subnets. The private subnets are "private" because there's no interface to them from the Internet Gateway. This protects resources in the private subnet from random access from the outside.
+[Insert Diagram of basic VPC and subnet]
+
+The two zones give you higher availability in case the servers in one zone (these are literal physical locations) go down. The idea is that you duplicate your servers and other resources and spread your traffic around. If one zone goes down, these AWS resources are designed to automatically switch to the available zones and routers.
+
+Pulumi by default sets up two NAT gateways, one to serve internet egress traffic for services from each of the private subnets. Ingress traffic (traffic from the internet into your VPC) is controlled through a Load Balancer. Resources in the public subnet have interfaces with the Internet Gateway and can make ingress and egress communication outside the VPC. 
+
+Even though it's good practice to have two web servers, not just to manage load (which might not be an issue when you're starting off), but to maintain high availability in case one of your server instances go down periodically. But, you don't need two NAT gateways right from the start. NAT gateways cost money, and so our VPC configuration has `numberOfNatGateways: 1`. The NAT Gateway will round-robin serve egress connections from both of your web servers.
+
+### Security Groups
+
+
 
 ### Cloudwatch
