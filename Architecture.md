@@ -22,11 +22,15 @@ With the help of Pulumi, Khatm can make those basic things available to beginner
 
 ## Amazon Web Services (AWS)
 
-AWS is both familiar to us, as well as the biggest player in the game. AWS might be more daunting to beginners because it is older and has a lot more widgets that don't come with all the right defaults. But IaC helps alleviate these challenges, leaving behind the benefits of the most widely used cloud system on the planet.
+AWS is both familiar to us, as well as the biggest player in the game. AWS might be more daunting to beginners because it is older and has a lot more widgets that don't come with all the right defaults. 
+
+But IaC helps alleviate these challenges, leaving behind only the benefits of the most widely used cloud platform on the planet.
 
 ## Cloudflare
 
-We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and CDN. But Cloudflare also provides security out of the box that we just don't want to re-create. We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced.
+We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and Cloudfront for CDN. Cloudflare provides those two, but they also offer managed security out of the box that we just don't want to re-create and maintain. 
+
+We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced. And even if you did reproduce it for a moment, you'll have trouble keeping up with the speed at which the industry changes around security.
 
 # Khatm Paretto
 [TODO: Infrastructure Diagram]
@@ -35,18 +39,18 @@ The above diagram is what the Khatm Paretto branch will provide out of the box.
 
 ## Elastic Container Service (ECS)
 
-Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  will need to work closely with the Application Engineer to provision the server in the right way.
+Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  needed to work closely with the Application Engineer to correctly provision the server.
 
-If the AppDev wanted to use Spring Boot, the DevOps would have to know what version of Java and JVM the AppDev is going to be using, and then provision the right server with the right OS and software installed to be able to run the application. This strong link between an AppDev and the DevOps slows down development and causes a lot of issues due to miscommunication between the two.
+If the AppDev wanted to use Spring Boot, the DevOps would have to know what version of Java and JVM the application needs, and then provision the right server with the right OS and software installed. This strong link between an AppDev and the DevOps slows down development and causes issues due to miscommunication.
 
 Containerization moves the responsibility of configuring the OS and the software to the AppDev. The DevOps doesn't need to know those things anymore, what they need to do is manage the containers and wiring the communications to the containers properly. Then what happens within the container is the AppDev's problem, the DevOps might never have to talk to a pesky AppDev ever again.
 
-AWS ECS is a container orchestration service. An ECS Service manages "tasks," which are the containers, and makes sure that the tasks are provided the right configurations, environment keys, and are scaled up and down according to configuration and use.
+AWS ECS is a container orchestration service. An ECS Service manages "tasks," which are the containers, and makes sure they are provided the right configurations, environment keys, and are scaled up and down according to scaling rules.
 
 ## Amazon Secrets Manager (ASM)
 
-Hackers aren't just pinging your servers and testing your connections, they're also trying to learn about you and find out how you tick, and where you've stored your secrets. The biggest security risk is you and your behavior. Do you write down your secrets and passwords on a piece of paper somewhere? Do you store it on a file on your computer? Or do you put it on a Google Document or some other service online? 
+Hackers aren't just pinging your servers and testing your connections, they're also trying to learn about you and find out how you tick, especially where you've stored your secrets. The biggest security risk is you and your behavior. Do you write down your secrets and passwords on a piece of paper somewhere? Do you store it on a file on your computer? Or do you put it on a Google Document or some other online service?
 
 The biggest vulnerability isn't technical, it's the fact that you have your secrets on an internet service that doesn't have MFA enabled, with a login that hasn't been changed in 2 years.
 
-ASM helps you store your secrets on an AWS service that only a few have access to. It even provides automatic rotation of your passwords, so that even you don't know what the secrets are. ECS can pull those secrets and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
+ASM helps you store your secrets on an AWS service that only a few have access to. It provides automatic rotation of your passwords so that even you don't know what the secrets are. ECS pulls those secrets during deployment, and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
