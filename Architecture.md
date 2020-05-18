@@ -37,6 +37,8 @@ We advise people to do the same, the level of security that Cloudflare provides 
 
 The above diagram is what the Khatm Paretto branch will provide out of the box.
 
+There are dozens of AWS services that are brought together to provide Khatm's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. Below are some of the ones that we use and configured to get things working in the Khatm way.
+
 ## Elastic Container Service (ECS)
 
 Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  needed to work closely with the Application Engineer to correctly provision the server.
@@ -55,11 +57,7 @@ The biggest vulnerability isn't technical, it's the fact that you have your secr
 
 ASM helps you store your secrets on an AWS service that only a few have access to. It provides automatic rotation of your passwords so that even you don't know what the secrets are. ECS pulls those secrets during deployment, and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
 
-## Everything Else
-
-There are dozens of AWS services that are brought together to provide Khatm's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. But below are the ones that we've had to manually configure to get things working the Khatm way.
-
-### VPC
+### VP
 
 AWS provides a default VPC that services will be created within unless you specify one of your own. The default VPC has some security holes, so it's suggested that you create your own and build up the control list meticulously. Only giving the privileges, policies, and roles that are required for each service or user to do only their task.
 
@@ -73,8 +71,16 @@ Pulumi by default sets up two NAT gateways, one to serve internet egress traffic
 
 Even though it's good practice to have two web servers, not just to manage load (which might not be an issue when you're starting off), but to maintain high availability in case one of your server instances go down periodically. But, you don't need two NAT gateways right from the start. NAT gateways cost money, and so our VPC configuration has `numberOfNatGateways: 1`. The NAT Gateway will round-robin serve egress connections from both of your web servers.
 
-### Security Groups
+## Security Groups
 
+An important part of controlling access to resources is through network firewall settings. AWS uses security groups to manage egress and ingress flow of information for resources within that group.
 
+Pulumi makes our life easy with their `Input` and `Output` classes for each of the `Resource` arguments. When using higher-order Pulumi Crossroads libraries, commands like `new awsx.ecs.EC2Service("api-service", { taskDefinitionArgs: { containers: { portMappings: [loadBalancerInstance] }}})` will have Pulumi create an ECS Service (and Tasks, Roles, Policies...) and setup a security group with the egress and ingress ports specified by the `Listener` on the Load Balancer.
 
-### Cloudwatch
+But we at Khatm want a little more control over the ingress and egress of our most vulnerable resource, the Load Balancer. The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. We only want HTTPS on port 443 to be allowed to ingress into the Load Balancer. Khatm uses a special Security group just for the Load Balancer to control that ingress.
+
+Khatm uses ACM to manage certificates for the purpose of SSL connections from a registered domain. Once a certificate is registered and good to go, Pulumi can find that certificate using the certificate's domain property and attach it to the Load Balancer's Listener.
+
+The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the SSL there, and direct normal HTTP traffic over port 80 to the rest of the resources with the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
+
+## Cloudwatch
