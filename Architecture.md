@@ -57,7 +57,13 @@ The biggest vulnerability isn't technical, it's the fact that you have your secr
 
 ASM helps you store your secrets on an AWS service that only a few have access to. It provides automatic rotation of your passwords so that even you don't know what the secrets are. ECS pulls those secrets during deployment, and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
 
-### VP
+### ECS Task Execution Role
+
+Access to resources is controlled through policies and roles. Pulumi Crossroads and AWS use default policies and roles to manage the limited access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
+
+For the control plane to inject the secrets into the task containers, it must have access to ASM. Khatm provides a custom role for ECS task execution that includes it's normal policy, along with the policies requires for access to ASM.
+
+## VPC
 
 AWS provides a default VPC that services will be created within unless you specify one of your own. The default VPC has some security holes, so it's suggested that you create your own and build up the control list meticulously. Only giving the privileges, policies, and roles that are required for each service or user to do only their task.
 
@@ -84,3 +90,5 @@ Khatm uses ACM to manage certificates for the purpose of SSL connections from a 
 The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the SSL there, and direct normal HTTP traffic over port 80 to the rest of the resources with the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
 ## Cloudwatch
+
+Metrics and logs are essential for development, debugging, and controlling costs. Pulumi offers libraries to create dashboards in AWS Cloudwatch. Each Resource has `metrics` that can be extracted for an instance of a Pulumi Resource.
