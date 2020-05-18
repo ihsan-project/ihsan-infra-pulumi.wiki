@@ -54,3 +54,17 @@ Hackers aren't just pinging your servers and testing your connections, they're a
 The biggest vulnerability isn't technical, it's the fact that you have your secrets on an internet service that doesn't have MFA enabled, with a login that hasn't been changed in 2 years.
 
 ASM helps you store your secrets on an AWS service that only a few have access to. It provides automatic rotation of your passwords so that even you don't know what the secrets are. ECS pulls those secrets during deployment, and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
+
+## Everything Else
+
+There are dozens of AWS services that are brought together to provide Khatm's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. But below are the ones that we've had to manually configure to get things working the Khatm way.
+
+### VPC
+
+AWS provides a default VPC that it will create all the services in unless you specify one of your own. The AWS default VPC has some security holes, and it's suggested that you create your own VPC and build up the control list one by one, only giving the privileges, policies, and roles that are required for each service or user to do only their task.
+
+When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. There will be two public and two private subnets, and the private/public subnets will be paired together into a zone each. This is the basic "landscape" of any infrastructure, the two zones give you higher availability in case the servers in one zone (these are literal physical locations) goes down. The idea is that you duplicate some of the stack on each zone.
+
+As such, Pulumi by default sets up two NAT gateways, one to serve internet egress traffic for services from each of the private subnets. The private subnets are "private" because there's no interface to them from the Internet Gateway. This protects resources in the private subnet from random access from the outside.
+
+### Cloudwatch
