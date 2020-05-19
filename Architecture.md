@@ -16,7 +16,12 @@ And he's not joking around, we have experienced it first hand how Pulumi condens
 
 It's also critical for Khatm that Pulumi supports modern languages and systems like Node.js. This reduces how many languages and frameworks Khatm developers will need to be familiar with. One of the biggest deterrents for beginners in this field is how many different things they will need to learn before they can do even the most basic of things.
 
-With the help of Pulumi, Khatm can make those basic things available to beginners from day one.
+## Pulumi Crosswalk
+
+You'll notice that there is the use of `@pulumi/awsx` module along with `@pulumi/aws`. The `x` is a set of higher-order libraries called Pulumi Crosswalk.
+
+Again they do a better job [explaining Crosswalk](https://www.pulumi.com/docs/guides/crosswalk/aws/),
+> Pulumi Crosswalk for AWS supports “day one” tasks, such as creating your initial container-based workloads using Amazon Elastic Container Service (ECS)... Pulumi Crosswalk for AWS also supports “day two and beyond” tasks, such as scaling your workload, securing and integrating it with your existing infrastructure, or going to production in multiple complex environments. This includes Amazon Virtual Private Cloud (VPC) for network isolation, AWS Auto Scaling for dynamic scaling, Amazon CloudWatch for monitoring, alarms, and dashboards, and AWS Identity and Access Management (IAM) for securing your infrastructure.
 
 # Khatm Infrastructure
 
@@ -24,11 +29,11 @@ With the help of Pulumi, Khatm can make those basic things available to beginner
 
 AWS is both familiar to us, as well as the biggest player in the game. AWS might be more daunting to beginners because it is older and has a lot more widgets that don't come with all the right defaults. 
 
-But IaC helps alleviate these challenges, leaving behind only the benefits of the most widely used cloud platform on the planet.
+But IaC helps alleviate these challenges, leaving behind only the benefits of the most widely used cloud platform on the planet. There are [best practices](https://cloudacademy.com/aws-best-practices/) to keep in mind, and Khatm's IaC framework attempts to address many of these.
 
 ## Cloudflare
 
-We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and Cloudfront for CDN. Cloudflare provides those two, but they also offer managed security out of the box that we just don't want to re-create and maintain. 
+We toyed with the idea of sticking to only AWS services, like Route 53 to provide DNS and Cloudfront for CDN. [Cloudflare provides](https://www.youtube.com/watch?v=vZmRTykmxiw) those two, but they also offer managed security out of the box that we just don't want to re-create and maintain. 
 
 We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced. And even if you did reproduce it for a moment, you'll have trouble keeping up with the speed at which the industry changes around security.
 
@@ -47,7 +52,7 @@ If the AppDev wanted to use Spring Boot, the DevOps would have to know what vers
 
 Containerization moves the responsibility of configuring the OS and the software to the AppDev. The DevOps doesn't need to know those things anymore, what they need to do is manage the containers and wiring the communications to the containers properly. Then what happens within the container is the AppDev's problem, the DevOps might never have to talk to a pesky AppDev ever again.
 
-AWS ECS is a container orchestration service. An ECS Service manages "tasks," which are the containers, and makes sure they are provided the right configurations, environment keys, and are scaled up and down according to scaling rules.
+AWS ECS is a [container orchestration service](https://www.youtube.com/watch?v=zBqjh61QcB4). An ECS Service manages "tasks," which are the containers, and makes sure they are provided the right configurations, environment keys, and are scaled up and down according to scaling rules.
 
 ## Amazon Secrets Manager (ASM)
 
@@ -61,7 +66,7 @@ ASM helps you store your secrets on an AWS service that only a few have access t
 
 Access to resources is controlled through policies and roles. Resources and users adopt a role, and policies are attached to the role to specify which and how much of the resource the role can use. 
 
-Pulumi Crossroads and AWS use default policies and roles to manage the access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
+Pulumi Crosswalk and AWS use default policies and roles to manage the access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
 
 For the ECS control plane to inject the secrets into the task containers, it must have access to ASM. The Khatm infrastructure creates a custom role for ECS task execution that includes the policies it needs to accomplish it's ECS task execution role, along with the policies required for access to ASM.
 
@@ -71,7 +76,7 @@ AWS provides a default VPC that services will be created within unless you speci
 
 The default VPC has security holes, so it's suggested that you create your own and build up the control list meticulously. Only setting the minimum privileges, policies, and roles that are required for each service or user to do their task.
 
-When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. The subnets will be paired public with private into a zone each.
+When using Pulumi AWS Crosswalk to create a VPC, they give you four subnets in two zones out of the box. The subnets will be paired public with private into a zone each.
 
 [Insert Diagram of basic VPC and subnet]
 
@@ -83,23 +88,25 @@ Even though it's good practice to have two web servers, not just to manage load 
 
 ## Security Groups
 
-An important part of controlling access to resources is through network firewall settings. AWS uses security groups to manage egress and ingress flow for resources within that group.
+An important part of controlling access to resources is through network firewall settings. AWS uses [security groups](https://cloudacademy.com/blog/aws-security-groups-instance-level-security/) to manage egress and ingress flow for resources within that group.
 
-Pulumi makes our life easy with their `Input` and `Output` classes for each of the `Resource` arguments, and setting up resources based intelligently based on the type of Inputs. When using higher-order Pulumi Crossroads libraries, commands like:
+Pulumi makes our life easy with their `Input` and `Output` classes for each of the `Resource` arguments and sets up resources intelligently based on Input arguments. For example, the following will have Pulumi create an ECS Service with a security group with the egress and ingress ports specified by the `Listener` on the Load Balancer. 
 ```
 new awsx.ecs.EC2Service("api-service", { 
-  taskDefinitionArgs: { 
-    containers: { 
+  taskDefinitionArgs: {
+    ...
+    containers: {
+      ...
       portMappings: [loadBalancerInstance] 
     }
   }
 })
 ```
-Will have Pulumi create an ECS Service (with clusters, tasks, roles, policies, etc.) and set up a security group with the egress and ingress ports specified by the `Listener` on the Load Balancer. But we want a little more control over the ingress and egress of our most vulnerable resource, the Load Balancer. 
+But we want a little more control over the ingress and egress of our most vulnerable resource, the [Load Balancer](https://www.ibm.com/cloud/learn/load-balancing).
 
 The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. To make sure that connections to our servers are secure, we only want HTTPS on port 443 (SSL) to be allowed to ingress into the Load Balancer. Khatm uses a custom security group just for the Load Balancer to control that ingress.
 
-Khatm uses ACM to manage certificates to create SSL connections from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
+Khatm uses ACM to manage certificates to [create SSL connections](https://www.cloudflare.com/learning/ssl/how-does-ssl-work/) from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
 
 The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
