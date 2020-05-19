@@ -57,37 +57,51 @@ The biggest vulnerability isn't technical, it's the fact that you have your secr
 
 ASM helps you store your secrets on an AWS service that only a few have access to. It provides automatic rotation of your passwords so that even you don't know what the secrets are. ECS pulls those secrets during deployment, and provide them to your containers as environment keys. The AppDev develops the application assuming those keys will be provided with the right values once deployed, they won't be able to see the secrets either.
 
-### ECS Task Execution Role
+### Task Execution Role
 
-Access to resources is controlled through policies and roles. Pulumi Crossroads and AWS use default policies and roles to manage the limited access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
+Access to resources is controlled through policies and roles. Resources and users adopt a role, and policies are attached to the role to specify which and how much of the resource the role can use. 
 
-For the control plane to inject the secrets into the task containers, it must have access to ASM. Khatm provides a custom role for ECS task execution that includes it's normal policy, along with the policies requires for access to ASM.
+Pulumi Crossroads and AWS use default policies and roles to manage the access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
+
+For the ECS control plane to inject the secrets into the task containers, it must have access to ASM. The Khatm infrastructure creates a custom role for ECS task execution that includes the policies it needs to accomplish it's ECS task execution role, along with the policies required for access to ASM.
 
 ## VPC
 
-AWS provides a default VPC that services will be created within unless you specify one of your own. The default VPC has some security holes, so it's suggested that you create your own and build up the control list meticulously. Only giving the privileges, policies, and roles that are required for each service or user to do only their task.
+AWS provides a default VPC that services will be created within unless you specify one of your own. Here's [a good primer](https://www.stratoscale.com/blog/cloud/vpc-for-dummies/) on VPCs, and the different components that play a part in the intranet within the VPC.
 
-When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. The subnets will be private/public paired into a zone each pairing.
+The default VPC has security holes, so it's suggested that you create your own and build up the control list meticulously. Only setting the minimum privileges, policies, and roles that are required for each service or user to do their task.
+
+When using Pulumi AWS Crossroads to create a VPC, they give you four subnets in two zones out of the box. The subnets will be paired public with private into a zone each.
 
 [Insert Diagram of basic VPC and subnet]
 
-The two zones give you higher availability in case the servers in one zone (these are literal physical locations) go down. The idea is that you duplicate your servers and other resources and spread your traffic around. If one zone goes down, these AWS resources are designed to automatically switch to the available zones and routers.
+The two zones give you higher availability in case the servers in one zone (these are literal physical locations) go down. The idea is that you duplicate your servers and other resources and spread your traffic around. If one zone goes down, these AWS resources are designed to redirect flow to the resources in your remaining subnets.
 
-Pulumi by default sets up two NAT gateways, one to serve internet egress traffic for services from each of the private subnets. Ingress traffic (traffic from the internet into your VPC) is controlled through a Load Balancer. Resources in the public subnet have interfaces with the Internet Gateway and can make ingress and egress communication outside the VPC. 
+Pulumi by default sets up two NAT gateways, one to serve internet egress traffic for services from each of the private subnets. Ingress traffic (traffic from the internet into your VPC) is controlled through a Load Balancer. Resources in the public subnet have interfaces with the Internet Gateway and can create TCP connections to resources outside the VPC.
 
-Even though it's good practice to have two web servers, not just to manage load (which might not be an issue when you're starting off), but to maintain high availability in case one of your server instances go down periodically. But, you don't need two NAT gateways right from the start. NAT gateways cost money, and so our VPC configuration has `numberOfNatGateways: 1`. The NAT Gateway will round-robin serve egress connections from both of your web servers.
+Even though it's good practice to have two web servers, not just to manage load (which might not be an issue when you're starting off), but to maintain high availability in case one of your instances goes out. But, you don't need two NAT gateways right from the start. NAT gateways cost money, and so our VPC configuration has `numberOfNatGateways: 1`. The single NAT Gateway will round-robin serve egress connections for resources in each of the two private subnets.
 
 ## Security Groups
 
-An important part of controlling access to resources is through network firewall settings. AWS uses security groups to manage egress and ingress flow of information for resources within that group.
+An important part of controlling access to resources is through network firewall settings. AWS uses security groups to manage egress and ingress flow for resources within that group.
 
-Pulumi makes our life easy with their `Input` and `Output` classes for each of the `Resource` arguments. When using higher-order Pulumi Crossroads libraries, commands like `new awsx.ecs.EC2Service("api-service", { taskDefinitionArgs: { containers: { portMappings: [loadBalancerInstance] }}})` will have Pulumi create an ECS Service (and Tasks, Roles, Policies...) and setup a security group with the egress and ingress ports specified by the `Listener` on the Load Balancer.
+Pulumi makes our life easy with their `Input` and `Output` classes for each of the `Resource` arguments, and setting up resources based intelligently based on the type of Inputs. When using higher-order Pulumi Crossroads libraries, commands like:
+```
+new awsx.ecs.EC2Service("api-service", { 
+  taskDefinitionArgs: { 
+    containers: { 
+      portMappings: [loadBalancerInstance] 
+    }
+  }
+})
+```
+Will have Pulumi create an ECS Service (with clusters, tasks, roles, policies, etc.) and set up a security group with the egress and ingress ports specified by the `Listener` on the Load Balancer. But we want a little more control over the ingress and egress of our most vulnerable resource, the Load Balancer. 
 
-But we at Khatm want a little more control over the ingress and egress of our most vulnerable resource, the Load Balancer. The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. We only want HTTPS on port 443 to be allowed to ingress into the Load Balancer. Khatm uses a special Security group just for the Load Balancer to control that ingress.
+The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. To make sure that connections to our servers are secure, we only want HTTPS on port 443 (SSL) to be allowed to ingress into the Load Balancer. Khatm uses a custom security group just for the Load Balancer to control that ingress.
 
-Khatm uses ACM to manage certificates for the purpose of SSL connections from a registered domain. Once a certificate is registered and good to go, Pulumi can find that certificate using the certificate's domain property and attach it to the Load Balancer's Listener.
+Khatm uses ACM to manage certificates to create SSL connections from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
 
-The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the SSL there, and direct normal HTTP traffic over port 80 to the rest of the resources with the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
+The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
 ## Cloudwatch
 
