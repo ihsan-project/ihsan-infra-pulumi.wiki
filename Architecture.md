@@ -38,13 +38,15 @@ We toyed with the idea of sticking to only AWS services, like Route 53 to provid
 We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced. And even if you did reproduce it for a moment, you'll have trouble keeping up with the speed at which the industry changes around security.
 
 # Khatm Paretto
-[TODO: Infrastructure Diagram]
+![](https://res.cloudinary.com/khatm/image/upload/v1589936678/Khatm_Infrastructure_Full_jah9yz.png)
 
 The above diagram is what the Khatm Paretto branch will provide out of the box.
 
 There are dozens of AWS services that are brought together to provide Khatm's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. Below are some of the ones that we use and configured to get things working in the Khatm way.
 
 ## Elastic Container Service (ECS)
+
+![](https://res.cloudinary.com/khatm/image/upload/v1589937239/Khatm_Infrastructure_ECS_qbajpo.png)
 
 Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  needed to work closely with the Application Engineer to correctly provision the server.
 
@@ -55,6 +57,8 @@ Containerization moves the responsibility of configuring the OS and the software
 AWS ECS is a [container orchestration service](https://www.youtube.com/watch?v=zBqjh61QcB4). An ECS Service manages "tasks," which are the containers, and makes sure they are provided the right configurations, environment keys, and are scaled up and down according to scaling rules.
 
 ## Amazon Secrets Manager (ASM)
+
+![](https://res.cloudinary.com/khatm/image/upload/v1589937629/Khatm_Infrastructure_ASM_mewieh.png)
 
 Hackers aren't just pinging your servers and testing your connections, they're also trying to learn about you and find out how you tick, especially where you've stored your secrets. The biggest security risk is you and your behavior. Do you write down your secrets and passwords on a piece of paper somewhere? Do you store it on a file on your computer? Or do you put it on a Google Document or some other online service?
 
@@ -78,7 +82,7 @@ The default VPC has security holes, so it's suggested that you create your own a
 
 When using Pulumi AWS Crosswalk to create a VPC, they give you four subnets in two zones out of the box. The subnets will be paired public with private into a zone each.
 
-[Insert Diagram of basic VPC and subnet]
+![](https://res.cloudinary.com/khatm/image/upload/v1589937849/Khatm_Infrastructure_VPC_stgmgk.png)
 
 The two zones give you higher availability in case the servers in one zone (these are literal physical locations) go down. The idea is that you duplicate your servers and other resources and spread your traffic around. If one zone goes down, these AWS resources are designed to redirect flow to the resources in your remaining subnets.
 
