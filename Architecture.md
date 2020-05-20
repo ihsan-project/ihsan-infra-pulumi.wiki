@@ -112,6 +112,8 @@ The Load Balancer is the outside world's gateway into our VPC, it has a public I
 
 Khatm uses ACM to manage certificates to [create SSL connections](https://www.cloudflare.com/learning/ssl/how-does-ssl-work/) from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
 
+![](https://res.cloudinary.com/khatm/image/upload/v1589938900/Khatm_Infrastructure_Security_Groups_owpyqp.png)
+
 The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
 ## Cloudwatch
