@@ -38,7 +38,7 @@ We toyed with the idea of sticking to only AWS services, like Route 53 to provid
 We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced. And even if you did reproduce it for a moment, you'll have trouble keeping up with the speed at which the industry changes around security.
 
 # Khatm Paretto
-![](https://res.cloudinary.com/khatm/image/upload/v1589936678/Khatm_Infrastructure_Full_jah9yz.png)
+![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_Full_p9gebn.png)
 
 The above diagram is what the Khatm Paretto branch will provide out of the box.
 
@@ -46,7 +46,7 @@ There are dozens of AWS services that are brought together to provide Khatm's ar
 
 ## Elastic Container Service (ECS)
 
-![](https://res.cloudinary.com/khatm/image/upload/v1589937239/Khatm_Infrastructure_ECS_qbajpo.png)
+![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_ECS_a8qqmw.png)
 
 Containerization is the modern way to provide infrastructure. In the past, the DevOps (or infrastructure engineer)  needed to work closely with the Application Engineer to correctly provision the server.
 
@@ -58,7 +58,7 @@ AWS ECS is a [container orchestration service](https://www.youtube.com/watch?v=z
 
 ## Amazon Secrets Manager (ASM)
 
-![](https://res.cloudinary.com/khatm/image/upload/v1589937629/Khatm_Infrastructure_ASM_mewieh.png)
+![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_ASM_gifkz1.png)
 
 Hackers aren't just pinging your servers and testing your connections, they're also trying to learn about you and find out how you tick, especially where you've stored your secrets. The biggest security risk is you and your behavior. Do you write down your secrets and passwords on a piece of paper somewhere? Do you store it on a file on your computer? Or do you put it on a Google Document or some other online service?
 
@@ -74,6 +74,16 @@ Pulumi Crosswalk and AWS use default policies and roles to manage the access req
 
 For the ECS control plane to inject the secrets into the task containers, it must have access to ASM. The Khatm infrastructure creates a custom role for ECS task execution that includes the policies it needs to accomplish it's ECS task execution role, along with the policies required for access to ASM.
 
+## Continuous Deployment
+
+![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_Continous_Deployment_htzgfw.png)
+
+Continuous deployment isn't just for convenience, although that is very important in product development. Often there's a single point of failure where some individual's computer is the only one set up to build and deploy the code. If that person, or their computer, were to fail your business will be in jeopardy.
+
+But let's say that you're not a business yet. You're an individual and this is a side project that you hope will one day become a business. Eventually, most ventures fail because there is a key person who becomes distracted or bored and walks away for a few days or a few weeks. And they won't come back because of all the overhead that they've lost and will have to regain before they can continue on the project from where they left off. Build and deploy are a HUGE part of that overhead, and most projects fail or fizzle out because of this mundane reason.
+
+Using Pulumi to build up and tear down the system as you need allows you to focus on development. When life happens you can tear it all down, saving you the cost of maintaining the fragile system you've built. When you're ready to pick it back up, Pulumi and IaC will help you continue from where you left off.
+
 ## VPC
 
 AWS provides a default VPC that services will be created within unless you specify one of your own. Here's [a good primer](https://www.stratoscale.com/blog/cloud/vpc-for-dummies/) on VPCs, and the different components that play a part in the intranet within the VPC.
@@ -82,7 +92,7 @@ The default VPC has security holes, so it's suggested that you create your own a
 
 When using Pulumi AWS Crosswalk to create a VPC, they give you four subnets in two zones out of the box. The subnets will be paired public with private into a zone each.
 
-![](https://res.cloudinary.com/khatm/image/upload/v1589937849/Khatm_Infrastructure_VPC_stgmgk.png)
+![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_VPC_whbtti.png)
 
 The two zones give you higher availability in case the servers in one zone (these are literal physical locations) go down. The idea is that you duplicate your servers and other resources and spread your traffic around. If one zone goes down, these AWS resources are designed to redirect flow to the resources in your remaining subnets.
 
@@ -112,7 +122,7 @@ The Load Balancer is the outside world's gateway into our VPC, it has a public I
 
 Khatm uses ACM to manage certificates to [create SSL connections](https://www.cloudflare.com/learning/ssl/how-does-ssl-work/) from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
 
-![](https://res.cloudinary.com/khatm/image/upload/v1589938900/Khatm_Infrastructure_Security_Groups_owpyqp.png)
+![](https://res.cloudinary.com/khatm/image/upload/v1598809364/Khatm_Infrastructure_Security_Groups_rnbhjc.png)
 
 The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
