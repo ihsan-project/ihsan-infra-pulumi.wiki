@@ -5,7 +5,7 @@ There are a lot of good reasons to use code to manage infrastructure:
 - Automate spinning up and down hundreds of services with a single command
 - Version control updates
 
-Yet one of the biggest value we get out of IaC is that it allows us to document and open-source our infrastructure so that you can learn from it. Khatm is a learning platform, and it's easier to explain through code how to get the applications you build onto production-ready servers with all the basic securities in place. The other option is to use videos and tutorials, most of which will quickly become obsolete as UI/UX of the services constantly changes.
+Yet one of the biggest value we get out of IaC is that it allows us to document and open-source our infrastructure so that you can learn from it. The Ihsan Project is a learning platform, and it's easier to explain through code how to get the applications you build onto production-ready servers with all the basic securities in place. The other option is to use videos and tutorials, most of which will quickly become obsolete as UI/UX of the services constantly changes.
 
 # Pulumi
 
@@ -14,7 +14,7 @@ The founder of Pulumi, explains the value of Pulumi better than we can in his bl
 
 And he's not joking around, we have experienced it first hand how Pulumi condenses not just lines of code, but also years of experience in modern, secure, and high-availability systems on a cloud service like AWS.
 
-It's also critical for Khatm that Pulumi supports modern languages and systems like Node.js. This reduces how many languages and frameworks Khatm developers will need to be familiar with. One of the biggest deterrents for beginners in this field is how many different things they will need to learn before they can do even the most basic of things.
+It's also critical for Ihsan that Pulumi supports modern languages and systems like Node.js. This reduces how many languages and frameworks Ihsan developers will need to be familiar with. One of the biggest deterrents for beginners in this field is how many different things they will need to learn before they can do even the most basic of things.
 
 ## Pulumi Crosswalk
 
@@ -23,13 +23,13 @@ You'll notice that there is the use of `@pulumi/awsx` module along with `@pulumi
 Again they do a better job [explaining Crosswalk](https://www.pulumi.com/docs/guides/crosswalk/aws/),
 > Pulumi Crosswalk for AWS supports “day one” tasks, such as creating your initial container-based workloads using Amazon Elastic Container Service (ECS)... Pulumi Crosswalk for AWS also supports “day two and beyond” tasks, such as scaling your workload, securing and integrating it with your existing infrastructure, or going to production in multiple complex environments. This includes Amazon Virtual Private Cloud (VPC) for network isolation, AWS Auto Scaling for dynamic scaling, Amazon CloudWatch for monitoring, alarms, and dashboards, and AWS Identity and Access Management (IAM) for securing your infrastructure.
 
-# Khatm Infrastructure
+# Ihsan Infrastructure
 
 ## Amazon Web Services (AWS)
 
 AWS is both familiar to us, as well as the biggest player in the game. AWS might be more daunting to beginners because it is older and has a lot more widgets that don't come with all the right defaults. 
 
-But IaC helps alleviate these challenges, leaving behind only the benefits of the most widely used cloud platform on the planet. There are [best practices](https://cloudacademy.com/aws-best-practices/) to keep in mind, and Khatm's IaC framework attempts to address many of these.
+But IaC helps alleviate these challenges, leaving behind only the benefits of the most widely used cloud platform on the planet. There are [best practices](https://cloudacademy.com/aws-best-practices/) to keep in mind, and Ihsan's IaC framework attempts to address many of these.
 
 ## Cloudflare
 
@@ -37,12 +37,12 @@ We toyed with the idea of sticking to only AWS services, like Route 53 to provid
 
 We advise people to do the same, the level of security that Cloudflare provides is not going to be easily reproduced. And even if you did reproduce it for a moment, you'll have trouble keeping up with the speed at which the industry changes around security.
 
-# Khatm Paretto
+# Ihsan Paretto
 ![](https://res.cloudinary.com/khatm/image/upload/v1598809378/Khatm_Infrastructure_Full_p9gebn.png)
 
-The above diagram is what the Khatm Paretto branch will provide out of the box.
+The above diagram is what the Ihsan Paretto branch will provide out of the box.
 
-There are dozens of AWS services that are brought together to provide Khatm's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. Below are some of the ones that we use and configured to get things working in the Khatm way.
+There are dozens of AWS services that are brought together to provide Ihsan's architecture, and we ourselves don't know most of them because Pulumi and AWS abstract them away. Below are some of the ones that we use and configured to get things working in the Ihsan way.
 
 ## Elastic Container Service (ECS)
 
@@ -72,7 +72,7 @@ Access to resources is controlled through policies and roles. Resources and user
 
 Pulumi Crosswalk and AWS use default policies and roles to manage the access required for the basic functioning of the resource. ECS creates two roles by default, a task role that is given to each of the containers, and a task execution role given to the ECS control plane.
 
-For the ECS control plane to inject the secrets into the task containers, it must have access to ASM. The Khatm infrastructure creates a custom role for ECS task execution that includes the policies it needs to accomplish it's ECS task execution role, along with the policies required for access to ASM.
+For the ECS control plane to inject the secrets into the task containers, it must have access to ASM. The Ihsan infrastructure creates a custom role for ECS task execution that includes the policies it needs to accomplish it's ECS task execution role, along with the policies required for access to ASM.
 
 ## Continuous Deployment
 
@@ -118,13 +118,13 @@ new awsx.ecs.EC2Service("api-service", {
 ```
 But we want a little more control over the ingress and egress of our most vulnerable resource, the [Load Balancer](https://www.ibm.com/cloud/learn/load-balancing).
 
-The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. To make sure that connections to our servers are secure, we only want HTTPS on port 443 (SSL) to be allowed to ingress into the Load Balancer. Khatm uses a custom security group just for the Load Balancer to control that ingress.
+The Load Balancer is the outside world's gateway into our VPC, it has a public IP address that, by necessity, has to be published and connected to your www.website.com through a DNS. To make sure that connections to our servers are secure, we only want HTTPS on port 443 (SSL) to be allowed to ingress into the Load Balancer. Ihsan uses a custom security group just for the Load Balancer to control that ingress.
 
-Khatm uses ACM to manage certificates to [create SSL connections](https://www.cloudflare.com/learning/ssl/how-does-ssl-work/) from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
+Ihsan uses ACM to manage certificates to [create SSL connections](https://www.cloudflare.com/learning/ssl/how-does-ssl-work/) from a registered domain. Once a certificate is registered with ACM, Pulumi can find that certificate, using the certificate's domain property, and attach it to the Load Balancer's Listener.
 
 ![](https://res.cloudinary.com/khatm/image/upload/v1598809364/Khatm_Infrastructure_Security_Groups_rnbhjc.png)
 
-The Khatm Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
+The Ihsan Paretto branch doesn't practice end-to-end SSL, so the Load Balancer's Listener will end the HTTPS connection there, and direct normal HTTP traffic over port 80 to the rest of the resources within the VPC. To protect these resources, they are placed with a Security Group whose only ingress is from the Load Balancer.
 
 ## Cloudwatch
 
