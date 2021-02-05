@@ -1,3 +1,17 @@
+# Ihsan Pulumi Infrastructure
+Using the Pulumi IaC framework, the Ihsan Infrastructure offers:
+- Infrastructure as Code
+  - Version controlled
+  - Documented
+  - DRY (Don't Repeat Yourself)
+- Node.js application environment
+- ES6 to maintain the same core language
+- AWS, Cloudflare, and Github integration
+  - CD of API code on merge to Github branches
+  - Secure network traffic through a domain managed by Cloudflare to your AWS services
+  - VPCs, Security Groups, NATs, Internet Gateways, and other security features
+  - Load Balanced ECS EC2 Containers
+
 # Ihsan  Infrastructure Developer Documentation
 This is an open-source project to support the Ihsan Software System
 
