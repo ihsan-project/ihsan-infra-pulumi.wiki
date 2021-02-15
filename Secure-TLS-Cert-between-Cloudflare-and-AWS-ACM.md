@@ -5,4 +5,5 @@ Ihsan Infrastructure uses AWS ACM to create certificates for communication betwe
 1. Enter domain name with a wildcard. Ie. `*.khatmah.app`
 1. Use DNS validation
 1. After the request has been created, follow the instructions given to add a new CNAME in Cloudflare.
+    - Make sure to disable the proxy on this new CNAME, so it's `DNS Only`
 1. Wait for validation to complete
